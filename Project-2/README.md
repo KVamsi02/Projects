@@ -1,205 +1,118 @@
-# 📚 AI PDF Chatbot – Retrieval-Augmented Generation (RAG)
+# AI PDF Chatbot (RAG)
 
-An AI-powered PDF chatbot that allows users to upload PDF documents and ask questions about their content using **Retrieval-Augmented Generation (RAG)**.
+A Streamlit web app that lets a user upload one PDF, index its content in ChromaDB, and ask questions answered by Google Gemini using Retrieval-Augmented Generation (RAG).
 
-The application uses LangChain to process documents, ChromaDB to store vector embeddings, and Google Gemini to generate context-aware answers.
+## Tech stack
 
-## 🚀 Features
+- Python 3.11 or 3.12
+- Streamlit (web interface)
+- LangChain (RAG orchestration and text splitting)
+- PyPDF (PDF text extraction)
+- Google Gemini (embeddings and chat model)
+- ChromaDB (local vector database)
 
-- Upload PDF documents through a web interface.
-- Extract text from PDF documents.
-- Split extracted content into smaller text chunks.
-- Generate vector embeddings using Google Gemini.
-- Store document embeddings in ChromaDB.
-- Retrieve relevant content using similarity search.
-- Generate AI-powered answers using Google Gemini.
-- Display retrieved PDF page references.
-- Interactive chatbot interface using Streamlit.
+## Quick start — Windows + VS Code
 
-## 🛠️ Technologies Used
+### 1. Install Python
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming |
-| Streamlit | Web application interface |
-| LangChain | RAG pipeline and document processing |
-| ChromaDB | Vector database |
-| Google Gemini API | Embeddings and AI-generated responses |
-| PyPDF | PDF text extraction |
+Install Python 3.11 or 3.12 (64-bit) from https://www.python.org/downloads/.
+Enable **Add Python to PATH** during installation.
 
-## 🏗️ System Architecture
+### 2. Open this folder in VS Code
 
-```text
-             PDF Upload
-                  |
-                  v
-          PDF Text Extraction
-                  |
-                  v
-           Text Chunking
-                  |
-                  v
-          Gemini Embeddings
-                  |
-                  v
-             ChromaDB
-           (Vector Storage)
-                  |
-                  |
-          User Asks Question
-                  |
-                  v
-          Similarity Search
-                  |
-                  v
-        Retrieve Relevant Chunks
-                  |
-                  v
-          Google Gemini LLM
-                  |
-                  v
-           AI Generated Answer
+In VS Code, choose **File → Open Folder** and select `ai-pdf-chatbot-vscode`.
+
+### 3. Run first-time setup
+
+Double-click `SETUP.bat` in File Explorer. It creates `.venv`, installs dependencies, and creates `.env` from `.env.example`.
+
+You can also run the commands manually in the VS Code terminal:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-## 📂 Project Structure
+If PowerShell blocks environment activation, you can skip activation and use `.venv\Scripts\python.exe` directly, or run the `.bat` files.
+
+### 4. Add your Gemini API key
+
+Create a key at https://aistudio.google.com/app/apikey.
+Open `.env` in VS Code and set:
+
+```env
+GOOGLE_API_KEY=your_actual_api_key
+```
+
+Do not share this key or commit `.env` to GitHub. API access may be subject to quotas and pricing. Follow Google's account eligibility and usage terms.
+
+### 5. Start the app
+
+Double-click `RUN_APP.bat`, or in the VS Code terminal run:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open the local URL Streamlit prints (normally http://localhost:8501).
+
+## How to use
+
+1. Upload a text-based PDF in the left sidebar.
+2. Click **Process PDF**.
+3. Wait for the document to be indexed.
+4. Ask questions in the chat input.
+5. Check the retrieved page numbers shown below answers.
+
+## RAG workflow
+
+1. **Load:** PyPDF extracts text and page metadata.
+2. **Split:** LangChain divides the text into overlapping chunks.
+3. **Embed:** Gemini converts chunks into vectors.
+4. **Store:** ChromaDB stores vectors and source text locally.
+5. **Retrieve:** Similarity search finds chunks relevant to the question.
+6. **Generate:** Gemini answers using only the retrieved excerpts.
+
+## Project structure
 
 ```text
-ai-pdf-chatbot-rag/
-│
+ai-pdf-chatbot-vscode/
 ├── .vscode/
 │   ├── settings.json
 │   └── tasks.json
-│
 ├── app.py
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
 ├── SETUP.bat
 ├── RUN_APP.bat
-├── README.md
-│
-└── data/
-    ├── chroma_db/
-    └── uploads/
+└── README.md
 ```
 
-*The `data/` directory is generated locally when the application processes documents and is excluded from GitHub.*
+## Notes and limitations
 
-## ⚙️ Installation and Setup
+- One PDF is active at a time. Processing another PDF replaces the previous vector index.
+- Scanned/image-only PDFs are not supported in this starter version; OCR is not included.
+- The first indexing and question-answering requests need internet access and a working Gemini API key.
+- The local Chroma database and uploaded PDFs are stored under `data/`, which is excluded from Git.
+- Answers depend on retrieval quality. Verify important information against the original PDF.
+- Do not upload confidential or sensitive documents.
 
-### 1. Prerequisites
+## Troubleshooting
 
-- Python 3.11 or 3.12
-- Visual Studio Code
-- Internet connection
-- Google Gemini API key
+**Python not found:** Install Python 3.11/3.12 and enable Add Python to PATH, then restart VS Code.
 
-### 2. Clone the Repository
+**Package installation fails:** Run `SETUP.bat` again, or run `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
+**API key missing:** Confirm `.env` exists beside `app.py` and contains `GOOGLE_API_KEY=...`. The filename must not be `.env.txt`.
 
-Navigate into the project:
+**Quota/model error:** Check Google AI Studio for API key status, model availability, account eligibility, and current quota.
 
-```bash
-cd ai-pdf-chatbot-rag
-```
+**Port 8501 is busy:** Run `.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502`.
 
-### 3. Create a Virtual Environment
+## GitHub
 
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-### 4. Install Dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 5. Configure Google Gemini API
-
-Create an API key using Google AI Studio:
-
-https://aistudio.google.com/app/apikey
-
-Create a `.env` file in the project root and add:
-
-```env
-GOOGLE_API_KEY=your_actual_google_api_key
-```
-
-**Important:** Never upload your `.env` file or expose your API key publicly.
-
-### 6. Run the Application
-
-```bash
-python -m streamlit run app.py
-```
-
-Alternatively, on Windows, double-click:
-
-```text
-RUN_APP.bat
-```
-
-Open the local URL displayed in the terminal, normally:
-
-http://localhost:8501
-
-## 💬 How to Use
-
-1. Launch the application.
-2. Upload a PDF document using the sidebar.
-3. Click **Process PDF**.
-4. Wait for document processing and embedding generation.
-5. Enter your question in the chatbot.
-6. Receive an AI-generated answer based on the uploaded PDF.
-
-## 🧠 Key Concepts Implemented
-
-- Retrieval-Augmented Generation (RAG)
-- Large Language Models (LLMs)
-- Text Extraction
-- Text Chunking
-- Vector Embeddings
-- Vector Database
-- Semantic Similarity Search
-- Context-Based Question Answering
-- Prompt Engineering
-
-## ⚠️ Current Limitations
-
-- Supports one active PDF at a time.
-- Scanned/image-only PDFs are not supported because OCR is not implemented.
-- Requires an active internet connection and valid Google Gemini API key.
-- Google API usage is subject to applicable quotas and pricing.
-- Answers depend on the relevance and quality of retrieved document content.
-
-## 🔮 Future Enhancements
-
-- Support multiple PDF documents.
-- Add OCR support for scanned PDFs.
-- Add conversation memory.
-- Add PDF summarization.
-- Improve source citations and retrieval accuracy.
-- Add document management functionality.
-- Deploy the application to a cloud platform.
-
-## 👨‍💻 Project Purpose
-
-This project was developed as a hands-on learning project to understand and implement Generative AI, Retrieval-Augmented Generation, LangChain, vector databases, embeddings and Large Language Model integration.
-
----
-
-**Project:** AI PDF Chatbot (RAG)  
-**Category:** Generative AI / AI Application Development  
-**Status:** Completed – Initial Version
+Commit the source files and README. Do not commit `.env`, `.venv`, `data/`, or private PDFs.
