@@ -128,10 +128,7 @@ Through this project, I gained practical experience in:
 
 ## 👨‍💻 Author
 
-**Your Name**
-
-GitHub: [Your GitHub Profile](https://github.com/YOUR_USERNAME)
-
+**Krishna Vamsi**
 ---
 
 ⭐ If you find this project useful, feel free to star the repository!
